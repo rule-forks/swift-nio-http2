@@ -1,3 +1,11 @@
+# swift-nio-http2
+
+A fork of [apple/swift-nio-http2](https://github.com/apple/swift-nio-http2), not finished: its code is still the original's. Not affiliated with apple.
+
+The original is the work of apple, under the Apache 2.0 licence (`LICENSE.txt` and `NOTICE.txt`), and is available at the link above. Take the original until this fork is finished.
+
+## The original's README
+
 # SwiftNIO HTTP/2
 
 This project contains HTTP/2 support for Swift projects using [SwiftNIO](https://github.com/apple/swift-nio). To get started, check the [API docs](https://swiftpackageindex.com/apple/swift-nio-http2/main/documentation/niohttp2).
