@@ -1,4 +1,4 @@
-// swift-tools-version:6.2
+// swift-tools-version:6.4
 //===----------------------------------------------------------------------===//
 //
 // This source file is part of the SwiftNIO open source project
@@ -13,13 +13,16 @@
 //
 //===----------------------------------------------------------------------===//
 
+// Changed by rule.codes.
+
 import PackageDescription
 
 let package = Package(
     name: "FuzzTesting",
+    platforms: [.macOS(.v27)],
     dependencies: [
         .package(name: "swift-nio-http2", path: ".."),
-        .package(url: "https://github.com/apple/swift-nio", from: "2.29.0"),
+        .package(url: "https://github.com/rule-forks/swift-nio", branch: "main"),
     ],
     targets: [
         .target(

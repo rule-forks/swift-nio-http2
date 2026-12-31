@@ -13,6 +13,8 @@
 //
 //===----------------------------------------------------------------------===//
 
+// Changed by rule.codes.
+
 import PackageDescription
 
 let package = Package(
