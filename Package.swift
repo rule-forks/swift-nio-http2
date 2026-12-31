@@ -1,5 +1,5 @@
-// swift-tools-version:6.2
-//===----------------------------------------------------------------------===//
+// swift-tools-version:6.4
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the SwiftNIO open source project
 //
@@ -11,7 +11,9 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule.codes.
 
 import PackageDescription
 
@@ -31,19 +33,21 @@ let strictConcurrencySettings: [SwiftSetting] = {
 
 let package = Package(
     name: "swift-nio-http2",
+    platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
     products: [
         .library(name: "NIOHTTP2", targets: ["NIOHTTP2"]),
         .library(name: "NIOHPACK", targets: ["NIOHPACK"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/apple/swift-nio.git", from: "2.82.0"),
-        .package(url: "https://github.com/apple/swift-atomics.git", from: "1.0.2"),
+        .package(url: "https://github.com/rule-forks/swift-nio", branch: "main"),
+        // Only the tests use it.
+        .package(url: "https://github.com/rule-forks/swift-atomics", branch: "main"),
     ],
     targets: [
         .executableTarget(
             name: "NIOHTTP2Server",
             dependencies: [
-                "NIOHTTP2",
+                .target(name: "NIOHTTP2"),
                 .product(name: "NIOCore", package: "swift-nio"),
                 .product(name: "NIOPosix", package: "swift-nio"),
                 .product(name: "NIOHTTP1", package: "swift-nio"),
@@ -53,7 +57,7 @@ let package = Package(
         .executableTarget(
             name: "NIOHTTP2PerformanceTester",
             dependencies: [
-                "NIOHTTP2",
+                .target(name: "NIOHTTP2"),
                 .product(name: "NIOCore", package: "swift-nio"),
                 .product(name: "NIOPosix", package: "swift-nio"),
                 .product(name: "NIOEmbedded", package: "swift-nio"),
@@ -63,13 +67,12 @@ let package = Package(
         .target(
             name: "NIOHTTP2",
             dependencies: [
-                "NIOHPACK",
+                .target(name: "NIOHPACK"),
                 .product(name: "NIO", package: "swift-nio"),
                 .product(name: "NIOCore", package: "swift-nio"),
                 .product(name: "NIOHTTP1", package: "swift-nio"),
                 .product(name: "NIOTLS", package: "swift-nio"),
                 .product(name: "NIOConcurrencyHelpers", package: "swift-nio"),
-                .product(name: "Atomics", package: "swift-atomics"),
             ],
             swiftSettings: strictConcurrencySettings
         ),
@@ -86,7 +89,7 @@ let package = Package(
         .testTarget(
             name: "NIOHTTP2Tests",
             dependencies: [
-                "NIOHTTP2",
+                .target(name: "NIOHTTP2"),
                 .product(name: "NIOConcurrencyHelpers", package: "swift-nio"),
                 .product(name: "NIOCore", package: "swift-nio"),
                 .product(name: "NIOEmbedded", package: "swift-nio"),
@@ -99,7 +102,7 @@ let package = Package(
         .testTarget(
             name: "NIOHPACKTests",
             dependencies: [
-                "NIOHPACK",
+                .target(name: "NIOHPACK"),
                 .product(name: "NIOCore", package: "swift-nio"),
                 .product(name: "NIOFoundationCompat", package: "swift-nio"),
             ],
@@ -120,8 +123,10 @@ for target in package.targets {
         // https://github.com/swiftlang/swift-evolution/blob/main/proposals/0444-member-import-visibility.md
         settings.append(.enableUpcomingFeature("MemberImportVisibility"))
         target.swiftSettings = settings
+
     case .macro, .plugin, .system, .binary:
         ()  // not applicable
+
     @unknown default:
         ()  // we don't know what to do here, do nothing
     }

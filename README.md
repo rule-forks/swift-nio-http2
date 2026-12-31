@@ -1,10 +1,52 @@
 # swift-nio-http2
 
-A fork of [apple/swift-nio-http2](https://github.com/apple/swift-nio-http2), not finished: its code is still the original's. Not affiliated with apple.
+A fork of [apple/swift-nio-http2](https://github.com/apple/swift-nio-http2) 1.47.0: its API over rule.codes' packages. Not affiliated with apple.
 
-The original is the work of apple, under the Apache 2.0 licence (`LICENSE.txt` and `NOTICE.txt`), and is available at the link above. Take the original until this fork is finished.
+The original is the work of apple, under the Apache 2.0 licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-APACHE` and `NOTICE`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
-## The original's README
+This fork is in preparation. It stands on [rule-forks/swift-nio](https://github.com/rule-forks/swift-nio); its header compression, frames and connection rules are still Apple's code, as the list below says, and rule.codes' [IETF RFC 7541](https://github.com/rule-codes/ietf-rfc-7541) and [IETF RFC 9113](https://github.com/rule-codes/ietf-rfc-9113) take their place step by step.
+
+This package declares version 27 for each Apple platform, because the packages below it do. A package that uses it on Apple's platforms must declare them too, or SwiftPM refuses the build:
+
+```swift
+platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
+```
+
+## Use it in place of the original
+
+```swift
+// The original
+.package(url: "https://github.com/apple/swift-nio-http2", from: "1.47.0")
+.product(name: "NIOHTTP2", package: "swift-nio-http2")
+
+// This fork
+.package(url: "https://github.com/rule-forks/swift-nio-http2", branch: "main")
+.product(name: "NIOHTTP2", package: "swift-nio-http2")
+```
+
+The `package:` names stay. Where another dependency still takes an original, the root package also sets a mirror, for the address as that dependency writes it. swift-nio needs one too, since its types stand in this API:
+
+```sh
+swift package config set-mirror --original https://github.com/apple/swift-nio-http2 --mirror https://github.com/rule-forks/swift-nio-http2
+swift package config set-mirror --original https://github.com/apple/swift-nio-http2.git --mirror https://github.com/rule-forks/swift-nio-http2
+swift package config set-mirror --original https://github.com/apple/swift-nio --mirror https://github.com/rule-forks/swift-nio
+swift package config set-mirror --original https://github.com/apple/swift-nio.git --mirror https://github.com/rule-forks/swift-nio
+```
+
+## What is kept from swift-nio-http2 1.47.0
+
+- `Sources/NIOHPACK`: the header compression, until `ietf-rfc-7541` offers its tables and codes one field at a time, and Apple's header list type
+- `Sources/NIOHTTP2`: the frames, stream states and flow control, until `ietf-rfc-9113` reads a frame in parts and gives the rules of a connection without sending by itself; and NIO's handlers, stream channels and pipeline helpers
+- `Sources/NIOHTTP2Server`: Apple's example server
+- `Sources/NIOHTTP2PerformanceTester`: Apple's load for measuring speed
+
+## Notice
+
+The sources that come from apple/swift-nio-http2 stay under the Apache License 2.0 (`LICENSE-APACHE`, `NOTICE`). What rule.codes wrote is under the AGPL 3.0 only (`LICENSE`) or the commercial licence (`LICENSE-COMMERCIAL.md`).
+
+---
+
+The original's README follows.
 
 # SwiftNIO HTTP/2
 

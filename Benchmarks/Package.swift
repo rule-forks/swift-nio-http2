@@ -1,4 +1,4 @@
-// swift-tools-version:6.2
+// swift-tools-version:6.4
 //===----------------------------------------------------------------------===//
 //
 // This source file is part of the SwiftNIO open source project
@@ -18,11 +18,11 @@ import PackageDescription
 let package = Package(
     name: "swift-nio-http2-benchmarks",
     platforms: [
-        .macOS("14")
+        .macOS(.v27)
     ],
     dependencies: [
         .package(path: "../"),
-        .package(url: "https://github.com/apple/swift-nio.git", from: "2.95.0"),
+        .package(url: "https://github.com/rule-forks/swift-nio", branch: "main"),
         .package(url: "https://github.com/ordo-one/package-benchmark.git", from: "1.29.0"),
     ],
     targets: [
