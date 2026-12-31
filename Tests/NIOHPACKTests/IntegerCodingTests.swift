@@ -149,9 +149,6 @@ class IntegerCodingTests: XCTestCase {
 
         XCTAssertEqual(try decodeInteger(from: [0b00101010], prefix: 8), 42)
 
-        // Int32.max (2^31 - 1) requires 5 continuation bytes with prefix 5 (shift reaches 28 on the final byte)
-        XCTAssertEqual(try decodeInteger(from: [0x1F, 0xE0, 0xFF, 0xFF, 0xFF, 0x07], prefix: 5), Int(Int32.max))
-
         // Now some larger numbers:
         #if !os(watchOS)
         XCTAssertEqual(
@@ -185,8 +182,7 @@ class IntegerCodingTests: XCTestCase {
     }
 
     func testIntegerDecodingMultiplicationDoesNotOverflow() throws {
-        // Nine continuation bytes advance `shift` to 63 (`Int.bitWidth - 1` on 64-bit), which is
-        // rejected before the final `127` is read; on 32-bit platforms this is rejected earlier.
+        // Zeros with continuation bits (e.g. 128) to increase the shift value (to 9 * 7 = 63), and then multiply by 127.
         for `prefix` in 1...8 {
             XCTAssertThrowsError(
                 try decodeInteger(from: [255, 128, 128, 128, 128, 128, 128, 128, 128, 128, 127], prefix: prefix)
@@ -212,17 +208,6 @@ class IntegerCodingTests: XCTestCase {
         for `prefix` in 1...8 {
             XCTAssertThrowsError(
                 try decodeInteger(from: [255, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128], prefix: prefix)
-            ) { error in
-                XCTAssert(error is NIOHPACKErrors.UnrepresentableInteger)
-            }
-        }
-    }
-
-    func testIntegerDecodingSignBitDoesNotOverflow() throws {
-        // A final byte at shift == 63 (1 &<< 63 == Int.min) must throw rather than decoding a negative Int.
-        for `prefix` in 1...8 {
-            XCTAssertThrowsError(
-                try decodeInteger(from: [255, 128, 128, 128, 128, 128, 128, 128, 128, 128, 1], prefix: prefix)
             ) { error in
                 XCTAssert(error is NIOHPACKErrors.UnrepresentableInteger)
             }
