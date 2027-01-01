@@ -40,6 +40,10 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-forks/swift-nio", branch: "main"),
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-7541", branch: "main"),
+        .package(url: "https://github.com/rule-codes/index", branch: "main"),
         // Only the tests use it.
         .package(url: "https://github.com/rule-forks/swift-atomics", branch: "main"),
     ],
@@ -79,6 +83,10 @@ let package = Package(
         .target(
             name: "NIOHPACK",
             dependencies: [
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "IETF RFC 7541", package: "ietf-rfc-7541"),
+                .product(name: "Index", package: "index"),
                 .product(name: "NIO", package: "swift-nio"),
                 .product(name: "NIOCore", package: "swift-nio"),
                 .product(name: "NIOConcurrencyHelpers", package: "swift-nio"),
