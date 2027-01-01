@@ -62,7 +62,65 @@ extension Case {
                     return input
                 }
             ),
+            (
+                "octets after a connection error",
+                { input in
+                    var input = input
+                    input.received.endsAtAnError = true
+                    return input
+                }
+            ),
+            (
+                "a wrong preface in parts",
+                { input in
+                    var input = input
+                    input.received.keepsThePrefaceWhole = true
+                    return input
+                }
+            ),
+            (
+                "a CONTINUATION frame over the maximum size",
+                { input in
+                    input.received { if $0.kind == 9 { $0.payload = Array($0.payload.prefix(16_384)) } }
+                }
+            ),
+            (
+                "what stands before a field block in several frames",
+                { input in input.received { if $0.flags & 4 == 0 { $0.complete() } } }
+            ),
+            (
+                "a frame of the connection written on a stream",
+                { input in
+                    var input = input
+                    for index in input.sent.frames.indices {
+                        switch input.sent.frames[index].payload {
+                        case .ping, .settings, .goAway: input.sent.frames[index].stream = 0
+                        default: break
+                        }
+                    }
+                    return input
+                }
+            ),
+            (
+                "a PRIORITY or RST_STREAM frame written on stream 0",
+                { input in
+                    var input = input
+                    input.sent.frames.removeAll { frame in
+                        switch frame.payload {
+                        case .priority, .rstStream: frame.stream == 0
+                        default: false
+                        }
+                    }
+                    return input
+                }
+            ),
         ]
+    }
+
+    private func received(_ change: (inout Frame) -> Void) -> Case {
+        var input = self
+        for index in input.received.frames.indices { change(&input.received.frames[index]) }
+        return input
     }
 
     private func written(_ change: (inout Field) -> Void) -> Case {

@@ -10,5 +10,7 @@ Same(
         ("encode a block in parts", { input in try input.written.append() }),
         ("decode blocks", { input in try input.read.decode() }),
         ("decode what was encoded", { input in try input.written.exchange() }),
+        ("read frames", { input in try input.received.read() }),
+        ("write frames", { input in try input.sent.write() }),
     ]
 ).run()
