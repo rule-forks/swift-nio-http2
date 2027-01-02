@@ -35,13 +35,23 @@ platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v2
 .product(name: "NIOHTTP2", package: "swift-nio-http2")
 ```
 
-The `package:` names stay. Where another dependency still takes an original, the root package also sets a mirror, for the address as that dependency writes it. swift-nio needs one too, since its types stand in this API:
+The `package:` names stay.
+
+## Beside a package that takes the originals
+
+Where another dependency still takes an original, the root package also sets a mirror for it, for the address as that dependency writes it. swift-nio needs one too, since its types stand in this API, and so do swift-collections and swift-system, whose forks lie beneath that of swift-nio. Without those SwiftPM stops with "Couldn't check out revision".
 
 ```sh
 swift package config set-mirror --original https://github.com/apple/swift-nio-http2 --mirror https://github.com/rule-forks/swift-nio-http2
 swift package config set-mirror --original https://github.com/apple/swift-nio-http2.git --mirror https://github.com/rule-forks/swift-nio-http2
 swift package config set-mirror --original https://github.com/apple/swift-nio --mirror https://github.com/rule-forks/swift-nio
 swift package config set-mirror --original https://github.com/apple/swift-nio.git --mirror https://github.com/rule-forks/swift-nio
+swift package config set-mirror --original https://github.com/apple/swift-collections --mirror https://github.com/rule-forks/swift-collections
+swift package config set-mirror --original https://github.com/apple/swift-collections.git --mirror https://github.com/rule-forks/swift-collections
+swift package config set-mirror --original https://github.com/apple/swift-system --mirror https://github.com/rule-forks/swift-system
+swift package config set-mirror --original https://github.com/apple/swift-system.git --mirror https://github.com/rule-forks/swift-system
+rm -rf .build Package.resolved
+swift package resolve
 ```
 
 ## What differs from swift-nio-http2
@@ -76,19 +86,22 @@ The test of equal input in `Tests/Same Input` gives both packages the same field
 ## What is kept from swift-nio-http2 1.47.0
 
 - `Sources/NIOHPACK/HPACKHeader.swift`: Apple's header list type and `HPACKIndexing`, which users of the API hold
-- `Sources/NIOHPACK/HPACKErrors.swift`: the names of Apple's errors
-- `Sources/NIOHTTP2/HTTP2Frame.swift`: Apple's type of a frame, which users of the API hold
-- `Sources/NIOHTTP2/HTTP2PingData.swift`: Apple's type of the octets of a PING, which users of the API hold
-- `Sources/NIOHTTP2/HTTP2StreamID.swift`: Apple's type of a stream's number, which users of the API hold
+- `Sources/NIOHPACK/HPACKErrors.swift` and `Sources/NIOHPACK/HuffmanDecodeError.swift`: the names of Apple's errors
+- `Sources/NIOHTTP2/HTTP2Frame.swift`, `Sources/NIOHTTP2/HTTP2PingData.swift`, `Sources/NIOHTTP2/HTTP2StreamID.swift` and `Sources/NIOHTTP2/HTTP2Setting.swift`: Apple's types of a frame, the octets of a PING, a stream's number and a setting, which users of the API hold
+- `Sources/NIOHTTP2/HTTP2ErrorCode.swift` and `Sources/NIOHTTP2/HTTP2Settings.swift`: Apple's types of an error code and a setting's name, which users of the API hold; the numbers are rule.codes'
 - `Sources/NIOHTTP2/HTTP2ExtensionFrames.swift`: the payload of ALTSVC (RFC 7838) and ORIGIN (RFC 8336) frames, for which rule.codes has no package; the code is Apple's in another form
-- `Sources/NIOHTTP2/StreamMap.swift`: a table of values by stream, which the buffer of outbound DATA holds its streams in; the code is Apple's in another form
-- `Sources/NIOHTTP2/HTTP2ChannelHandler.swift`, `Sources/NIOHTTP2/HTTP2PipelineHelpers.swift`, `Sources/NIOHTTP2/HTTP2UserEvents.swift` and the files of the multiplexers and stream channels: how NIO's pipeline gives and takes frames, which is NIO's own
-- `Sources/NIOHTTP2/Frame Buffers`, `Sources/NIOHTTP2/StreamChannelFlowController.swift`, `Sources/NIOHTTP2/WatermarkedFlowController.swift`: which outbound frame waits and when a channel is writable, which is NIO's own
-- `Sources/NIOHTTP2/InboundWindowManager.swift`: when a WINDOW_UPDATE is sent, which RFC 9113 leaves to the receiver
-- `Sources/NIOHTTP2/HTTP2ToHTTP1Codec.swift`: the change to NIO's types of HTTP/1
-- `Sources/NIOHTTP2/NIOHTTP2ServerConnectionManagementHandler.swift` and its state machine: when a server closes an idle or old connection, which is NIO's configuration
-- `Sources/NIOHTTP2/DOSHeuristics.swift`, `Sources/NIOHTTP2/GlitchesMonitor.swift`, and the limits on header lists and CONTINUATION frames: NIO's configuration against floods
-- `Sources/NIOHTTP2/HTTP2Error.swift`, `Sources/NIOHTTP2/NIOHTTP2StreamState.swift`, `Sources/NIOHTTP2/HTTP2ConnectionStateChange.swift`, `Sources/NIOHTTP2/StateMachineResult.swift`: the names of Apple's errors, of its stream states and of what its handler is told
+- `Sources/NIOHTTP2/StreamMap.swift`: a table of values that stays sorted by stream, in which the buffer of outbound DATA finds all streams after a given one; rule.codes has no table that stays sorted by its key. The code is Apple's in another form
+- `Sources/NIOHTTP2/HTTP2ChannelHandler.swift`, `Sources/NIOHTTP2/HTTP2PipelineHelpers.swift`, `Sources/NIOHTTP2/HTTP2UserEvents.swift`, `Sources/NIOHTTP2/InboundEventBuffer.swift` and `Sources/NIOHTTP2/NIOHTTP2FrameDelegate.swift`: how NIO's pipeline gives and takes frames and events, which is NIO's own API
+- `Sources/NIOHTTP2/HTTP2ChannelHandler+InboundStreamMultiplexer.swift`, `Sources/NIOHTTP2/HTTP2ChannelHandler+InlineStreamMultiplexer.swift`, `Sources/NIOHTTP2/HTTP2CommonInboundStreamMultiplexer.swift`, `Sources/NIOHTTP2/HTTP2StreamMultiplexer.swift`, `Sources/NIOHTTP2/HTTP2StreamChannel+OutboundStreamMultiplexer.swift`, `Sources/NIOHTTP2/HTTP2StreamChannel.swift`, `Sources/NIOHTTP2/MultiplexerAbstractChannel.swift`, `Sources/NIOHTTP2/StreamChannelList.swift` and `Sources/NIOHTTP2/HTTP2StreamDelegate.swift`: a NIO `Channel` for each stream and the handlers that share a connection among them; rule.codes' streams are no NIO channels
+- `Sources/NIOHTTP2/Frame Buffers/ConcurrentStreamBuffer.swift`, `Sources/NIOHTTP2/Frame Buffers/ControlFrameBuffer.swift`, `Sources/NIOHTTP2/Frame Buffers/OutboundFlowControlBuffer.swift` and `Sources/NIOHTTP2/Frame Buffers/OutboundFrameBuffer.swift`: which outbound frame waits, with the promise of its write; rule.codes' `Connection` holds no promises of NIO
+- `Sources/NIOHTTP2/StreamChannelFlowController.swift` and `Sources/NIOHTTP2/WatermarkedFlowController.swift`: when a channel is writable, by NIO's high and low marks
+- `Sources/NIOHTTP2/InboundWindowManager.swift`: when a WINDOW_UPDATE is sent, which RFC 9113 leaves to the receiver, and rule.codes' `Connection` to its caller
+- `Sources/NIOHTTP2/HTTP2ToHTTP1Codec.swift` and `Sources/NIOHTTP2/HTTP2Stream.swift`: the change between header blocks and NIO's types of HTTP/1, which rule.codes does not hold
+- `Sources/NIOHTTP2/NIOHTTP2ServerConnectionManagementHandler.swift`, `Sources/NIOHTTP2/NIOHTTP2ServerConnectionManagementHandler+StateMachine.swift` and `Sources/NIOHTTP2/Timer.swift`: when a server closes an idle or old connection, which is NIO's configuration over NIO's event loop
+- `Sources/NIOHTTP2/DOSHeuristics.swift` and `Sources/NIOHTTP2/GlitchesMonitor.swift`: NIO's configuration against floods, as are the limits on header lists and CONTINUATION frames. It counts events over a sliding window; rule.codes' `throttle` gives places back one by one, which Apple's tests refuse, and its `Connection` counts other kinds of frame, over fixed periods
+- `Sources/NIOHTTP2/HTTP2Error.swift`, `Sources/NIOHTTP2/Error+Any.swift`, `Sources/NIOHTTP2/NIOHTTP2StreamState.swift`, `Sources/NIOHTTP2/HTTP2ConnectionStateChange.swift` and `Sources/NIOHTTP2/StateMachineResult.swift`: the names of Apple's errors, of its stream states and of what its handler is told
+- `Sources/NIOHTTP2/UnsafeTransfer.swift`: a box that Apple's handlers use to pass a value between closures of one event loop
+- `Sources/NIOHTTP2/Docs.docc`: Apple's articles on the API
 - `Sources/NIOHTTP2Server`: Apple's example server
 - `Sources/NIOHTTP2PerformanceTester`: Apple's load for measuring speed
 
