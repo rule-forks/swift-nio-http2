@@ -81,7 +81,15 @@ The test of equal input in `Tests/Same Input` gives both packages the same field
 - `Sources/NIOHTTP2/HTTP2PingData.swift`: Apple's type of the octets of a PING, which users of the API hold
 - `Sources/NIOHTTP2/HTTP2StreamID.swift`: Apple's type of a stream's number, which users of the API hold
 - `Sources/NIOHTTP2/HTTP2ExtensionFrames.swift`: the payload of ALTSVC (RFC 7838) and ORIGIN (RFC 8336) frames, for which rule.codes has no package; the code is Apple's in another form
-- `Sources/NIOHTTP2`, its other files: the stream states, connection rules and flow control, until they stand on the connection's rules in `ietf-rfc-9113`; and NIO's handlers, stream channels and pipeline helpers, with Apple's limits on header lists and CONTINUATION frames
+- `Sources/NIOHTTP2/HPACKHeaders+Validation.swift`: the rules for the names and the order of a message's fields, until `ietf-rfc-9113` gives them without an allocation
+- `Sources/NIOHTTP2/StreamMap.swift`: a table of values by stream, which the buffer of outbound DATA holds its streams in; the code is Apple's in another form
+- `Sources/NIOHTTP2/HTTP2ChannelHandler.swift`, `Sources/NIOHTTP2/HTTP2PipelineHelpers.swift`, `Sources/NIOHTTP2/HTTP2UserEvents.swift` and the files of the multiplexers and stream channels: how NIO's pipeline gives and takes frames, which is NIO's own
+- `Sources/NIOHTTP2/Frame Buffers`, `Sources/NIOHTTP2/StreamChannelFlowController.swift`, `Sources/NIOHTTP2/WatermarkedFlowController.swift`: which outbound frame waits and when a channel is writable, which is NIO's own
+- `Sources/NIOHTTP2/InboundWindowManager.swift`: when a WINDOW_UPDATE is sent, which RFC 9113 leaves to the receiver
+- `Sources/NIOHTTP2/HTTP2ToHTTP1Codec.swift`: the change to NIO's types of HTTP/1
+- `Sources/NIOHTTP2/NIOHTTP2ServerConnectionManagementHandler.swift` and its state machine: when a server closes an idle or old connection, which is NIO's configuration
+- `Sources/NIOHTTP2/DOSHeuristics.swift`, `Sources/NIOHTTP2/GlitchesMonitor.swift`, and the limits on header lists and CONTINUATION frames: NIO's configuration against floods
+- `Sources/NIOHTTP2/HTTP2Error.swift`, `Sources/NIOHTTP2/NIOHTTP2StreamState.swift`, `Sources/NIOHTTP2/HTTP2ConnectionStateChange.swift`, `Sources/NIOHTTP2/StateMachineResult.swift`: the names of Apple's errors, of its stream states and of what its handler is told
 - `Sources/NIOHTTP2Server`: Apple's example server
 - `Sources/NIOHTTP2PerformanceTester`: Apple's load for measuring speed
 
@@ -139,8 +147,6 @@ SwiftNIO HTTP/2     | Minimum Swift Version
 
 The legacy `swift-nio-http` 0.x is part of the SwiftNIO 1 family of repositories and works on Swift 4.1 and newer but requires [nghttp2](https://nghttp2.org) to be installed on your system. The source code can be found on the [`nghttp2-support-branch`](https://github.com/apple/swift-nio-http2/tree/nghttp2-support-branch).
 
-
 ## Developing SwiftNIO HTTP/2
 
 For the most part, SwiftNIO development is as straightforward as any other SwiftPM project. With that said, we do have a few processes that are worth understanding before you contribute. For details, please see [`CONTRIBUTING.md`](/CONTRIBUTING.md) in this repository.
-

@@ -3,15 +3,17 @@ struct Case {
     var read: Read
     var received: Received
     var sent: Sent
+    var conversation: Conversation
 
     init(_ random: inout Random) {
         written = Written(&random)
         read = Read(&random)
         received = Received(&random)
         sent = Sent(&random)
+        conversation = Conversation(&random)
     }
 
     var text: String {
-        "received \(received.text); sent \(sent.text); written \(written.text); read \(read.text)"
+        "conversation \(conversation.text); received \(received.text); sent \(sent.text); written \(written.text); read \(read.text)"
     }
 }

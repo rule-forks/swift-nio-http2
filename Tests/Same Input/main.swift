@@ -12,5 +12,6 @@ Same(
         ("decode what was encoded", { input in try input.written.exchange() }),
         ("read frames", { input in try input.received.read() }),
         ("write frames", { input in try input.sent.write() }),
+        ("hold a conversation", { input in try input.conversation.run() }),
     ]
 ).run()

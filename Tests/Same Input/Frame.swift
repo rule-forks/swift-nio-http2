@@ -55,6 +55,10 @@ struct Frame {
         }
     }
 
+    var turnsPushOn: Bool {
+        kind == 4 && flags & 1 == 0 && stride(from: 0, to: payload.count - 5, by: 6).contains { payload[$0..<($0 + 6)] == [0, 2, 0, 0, 0, 1] }
+    }
+
     private mutating func pad(_ random: inout Random) {
         flags |= 0x08
         let count = random.chance(30) ? 0 : random.number(1...20)

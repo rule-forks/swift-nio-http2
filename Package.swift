@@ -44,6 +44,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-7541", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9113", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
         // Only the tests use it.
@@ -75,7 +76,9 @@ let package = Package(
             dependencies: [
                 .target(name: "NIOHPACK"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC", package: "ietf-rfc"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "IETF RFC 9113", package: "ietf-rfc-9113"),
                 .product(name: "NIO", package: "swift-nio"),
                 .product(name: "NIOCore", package: "swift-nio"),
