@@ -4,7 +4,7 @@ A fork of [apple/swift-nio-http2](https://github.com/apple/swift-nio-http2) 1.47
 
 The original is the work of apple, under the Apache 2.0 licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-APACHE` and `NOTICE`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
-This fork is in preparation. It stands on [rule-forks/swift-nio](https://github.com/rule-forks/swift-nio), and its header compression and its frames are rule.codes'. Its connection rules are still Apple's code, as the list below says, and rule.codes' [IETF RFC 9113](https://github.com/rule-codes/ietf-rfc-9113) takes their place next.
+It stands on [rule-forks/swift-nio](https://github.com/rule-forks/swift-nio). Its header compression, its frames and the rules of a connection, its streams and its messages are rule.codes'. What gives and takes frames in NIO's pipeline is Apple's code, as the list of kept parts says.
 
 | Apple's name | What gives it here |
 |---|---|
@@ -14,6 +14,8 @@ This fork is in preparation. It stands on [rule-forks/swift-nio](https://github.
 | `HPACKHeaders`, `HPACKIndexing`, the errors | Apple's code, see below |
 | the frames that `NIOHTTP2Handler` reads | `Frame.Reader.Cursor` of rule.codes' [IETF RFC 9113](https://github.com/rule-codes/ietf-rfc-9113), which gives the octets of DATA on as they arrive, as slices of the `ByteBuffer` received |
 | the frames that `NIOHTTP2Handler` writes | `Frame.Writer` of the same package, which writes into the handler's `ByteBuffer`; the payload of DATA stays a buffer of its own |
+| the rules of a connection and its streams: which frame may come when, settings, flow control, GOAWAY | `Connection.State` of the same package, behind the internal type `HTTP2ConnectionStateMachine` |
+| the rules of a message: its fields, the order of its parts, its `content-length` | `Field.Section.Check` and `Message` of the same package; their errors are given as Apple's |
 | `HTTP2ErrorCode`, `HTTP2SettingsParameter` | Apple's types; their numbers come from the same package |
 | the rest of `NIOHTTP2` | Apple's code, see below |
 
@@ -63,6 +65,10 @@ After `maxDynamicTableLength` of an `HPACKDecoder` was lowered below the size of
 Frames follow RFC 9113 where Apple's differ. A wrong connection preface is refused at its first wrong octet, where Apple's waits for 24 octets. After a frame that ends the connection, that whole frame is passed over; Apple's reads the payload of some of these frames as if it were the next frames. A CONTINUATION frame over the maximum frame size is refused with FRAME_SIZE_ERROR, as every other frame is. The stream of a HEADERS or PUSH_PROMISE frame, the priority and the promised stream must stand in that frame and are judged there, where Apple's also takes them from the CONTINUATION frames that follow.
 
 SETTINGS, PING and GOAWAY are always sent on stream 0, and a PRIORITY or RST_STREAM frame for stream 0 is not sent: the write fails with `UnableToSerializeFrame`. Apple's sends these frames as the caller wrote them, and the peer must then end the connection.
+
+A connection follows RFC 9113 where Apple's differs. A request or DATA that is refused before it is sent uses no stream number and nothing of the window. Frames in flight after a reset are dropped, where Apple's ends the connection for some. A stream over a limit that the peer has not acknowledged yet is refused with REFUSED_STREAM.
+
+A message follows RFC 9113 too. A value that begins or ends with a space or a tab, a `content-length` with a sign, a received status that is not three digits, and an informational response that ends the stream are malformed.
 
 - compile `Tests/NIOHPACKTests/IntegerCodingTests.swift`: it tests only Apple's internal functions for the integers of RFC 7541 5.1, which are gone, with values up to 64 bits; rule.codes' integers end at 2147483647, and its own tests cover them
 
