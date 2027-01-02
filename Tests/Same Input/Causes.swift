@@ -8,6 +8,9 @@ extension Case {
                 { input in
                     input.written { $0.name = $0.name.isEmpty ? "x" : $0.name }
                         .conversation { $0.changeFields { ($0.isEmpty ? "x" : $0, $1) } }
+                        .section { section in
+                            for index in section.fields.indices where section.fields[index].name.isEmpty { section.fields[index].name = "x" }
+                        }
                 }
             ),
             (
@@ -15,6 +18,9 @@ extension Case {
                 { input in
                     input.written { field in
                         if !Field.names.contains(field.name.lowercased()) && !field.name.isEmpty { field.name = "y" }
+                    }
+                    .section { section in
+                        for index in section.fields.indices where section.fields[index].name == "x\u{e9}" { section.fields[index].name = "xx(y" }
                     }
                 }
             ),
@@ -152,7 +158,7 @@ extension Case {
             (
                 "a promise of a malformed request",
                 { input in
-                    var input = input
+                    var input = input.section { $0.askInPlaceOfPromising() }
                     if !input.received.isServer { input.received.promiseRequests() }
                     return input
                 }
@@ -182,6 +188,31 @@ extension Case {
             ),
             ("what follows a request that a GOAWAY refuses", { input in input.conversation { $0.makeLateRequestsAlone() } }),
             ("a content-length with a plus sign", { input in input.conversation { $0.changeFields { ($0, $1 == "+3" ? "3" : $1) } } }),
+            (
+                "a value that begins or ends with a space or a tab",
+                { input in
+                    input.conversation { $0.changeFields { ($0, $0.hasPrefix(":") ? $1 : $1.withoutBlankEnds) } }
+                        .section { $0.changeValues(where: { !$0.hasPrefix(":") }, \.withoutBlankEnds) }
+                }
+            ),
+            (
+                "a status received that is not three digits",
+                { input in
+                    input.conversation { $0.changeFields { ($0, $0 == ":status" ? $1.asStatus : $1) } }
+                        .section { section in
+                            if section.kind == .response { section.changeValues(where: { $0 == ":status" }, \.asStatus) }
+                        }
+                }
+            ),
+            (
+                "an empty path of a scheme that is not http",
+                { input in
+                    input.section { section in
+                        if section.isRequest { section.changeValues(where: { $0 == ":path" }) { $0.isEmpty ? "/" : $0 } }
+                    }
+                }
+            ),
+            ("the error for a section with several faults", { input in input.section { $0.namesErrors = false } }),
             (
                 "the extended CONNECT turned off",
                 { input in

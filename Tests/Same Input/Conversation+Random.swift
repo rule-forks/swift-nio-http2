@@ -37,7 +37,7 @@ extension Conversation {
             return .write(.server, stream: known(&random), .headers(.init(headers: response(&random), endStream: random.chance(30))))
         case 46..<50:
             let side: Side = random.chance(50) ? .client : .server
-            return .write(side, stream: known(&random), .headers(.init(headers: ["x-end": "1"], endStream: random.chance(85))))
+            return .write(side, stream: known(&random), .headers(.init(headers: trailers(&random), endStream: random.chance(85))))
         case 50..<67:
             let octets = ByteBuffer(repeating: 7, count: random.pick([0, 3, 3, 5, 8, 20]))
             let side: Side = random.chance(50) ? .client : .server
@@ -76,6 +76,7 @@ extension Conversation {
         if method == "CONNECT", random.chance(50) { headers.add(name: ":protocol", value: "websocket") }
         if random.chance(25) { headers.add(name: "content-length", value: length(&random)) }
         if random.chance(5) { headers.add(name: random.pick(["te", "connection", ":path", "X", ""]), value: "trailers") }
+        if random.chance(3) { headers.add(name: "x", value: random.pick([" a", "a\t", "a\nb", "a b"])) }
         return headers
     }
 
@@ -84,8 +85,14 @@ extension Conversation {
         var headers: HPACKHeaders = random.chance(97) ? [":status": status] : ["x": "1"]
         if random.chance(25) { headers.add(name: "content-length", value: length(&random)) }
         if random.chance(10) { headers.add(name: "content-length", value: length(&random)) }
-        if random.chance(4) { headers.add(name: random.pick(["te", "connection", ":status", ":path"]), value: "1") }
+        if random.chance(4) { headers.add(name: random.pick(["te", "connection", ":status", ":path"]), value: random.pick(["1", "trailers"])) }
+        if random.chance(3) { headers.add(name: "x", value: random.pick([" a", "a\t", "a\nb", "a b"])) }
         return headers
+    }
+
+    private static func trailers(_ random: inout Random) -> HPACKHeaders {
+        guard random.chance(10) else { return ["x-end": "1"] }
+        return random.pick([["te": "trailers"], ["x-end": " 1"], ["x-end": "1", ":status": "200"], ["connection": "a"]])
     }
 
     private static func length(_ random: inout Random) -> String {

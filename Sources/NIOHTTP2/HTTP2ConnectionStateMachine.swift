@@ -245,7 +245,7 @@ extension HTTP2ConnectionStateMachine {
                     length: hasContent ? self.contentLength(of: headers) : nil,
                     end: end
                 )
-                if self.headerBlockValidation == .enabled { try headers.validateResponseBlock() }
+                if self.headerBlockValidation == .enabled { try headers.validateResponseBlock(isSent: self.role == .server) }
 
             default:
                 var ended = message

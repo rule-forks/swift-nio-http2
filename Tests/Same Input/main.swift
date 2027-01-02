@@ -13,5 +13,6 @@ Same(
         ("read frames", { input in try input.received.read() }),
         ("write frames", { input in try input.sent.write() }),
         ("hold a conversation", { input in try input.conversation.run() }),
+        ("judge a field section", { input in try input.section.judge() }),
     ]
 ).run()

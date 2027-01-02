@@ -4,6 +4,7 @@ struct Case {
     var received: Received
     var sent: Sent
     var conversation: Conversation
+    var section: Section
 
     init(_ random: inout Random) {
         written = Written(&random)
@@ -11,9 +12,10 @@ struct Case {
         received = Received(&random)
         sent = Sent(&random)
         conversation = Conversation(&random)
+        section = Section(&random)
     }
 
     var text: String {
-        "conversation \(conversation.text); received \(received.text); sent \(sent.text); written \(written.text); read \(read.text)"
+        "section \(section.text); conversation \(conversation.text); received \(received.text); sent \(sent.text); written \(written.text); read \(read.text)"
     }
 }

@@ -8,6 +8,27 @@ extension Case {
         change(&input.conversation)
         return input
     }
+
+    func section(_ change: (inout Section) -> Void) -> Case {
+        var input = self
+        change(&input.section)
+        return input
+    }
+}
+
+extension String {
+    var withoutBlankEnds: String {
+        var octets = utf8[...]
+        while let first = octets.first, first == 0x20 || first == 0x09 { octets.removeFirst() }
+        while let last = octets.last, last == 0x20 || last == 0x09 { octets.removeLast() }
+        return String(decoding: octets, as: UTF8.self)
+    }
+
+    /// A status of three digits in its place, informational where NIO reads it so.
+    var asStatus: String {
+        let isStatus = utf8.count == 3 && utf8.allSatisfy { (0x30...0x39).contains($0) } && utf8.first != 0x30
+        return isStatus || utf8.contains { $0 <= 0x20 || $0 == 0x7F } ? self : "200"
+    }
 }
 
 extension Conversation {

@@ -81,7 +81,6 @@ The test of equal input in `Tests/Same Input` gives both packages the same field
 - `Sources/NIOHTTP2/HTTP2PingData.swift`: Apple's type of the octets of a PING, which users of the API hold
 - `Sources/NIOHTTP2/HTTP2StreamID.swift`: Apple's type of a stream's number, which users of the API hold
 - `Sources/NIOHTTP2/HTTP2ExtensionFrames.swift`: the payload of ALTSVC (RFC 7838) and ORIGIN (RFC 8336) frames, for which rule.codes has no package; the code is Apple's in another form
-- `Sources/NIOHTTP2/HPACKHeaders+Validation.swift`: the rules for the names and the order of a message's fields, until `ietf-rfc-9113` gives them without an allocation
 - `Sources/NIOHTTP2/StreamMap.swift`: a table of values by stream, which the buffer of outbound DATA holds its streams in; the code is Apple's in another form
 - `Sources/NIOHTTP2/HTTP2ChannelHandler.swift`, `Sources/NIOHTTP2/HTTP2PipelineHelpers.swift`, `Sources/NIOHTTP2/HTTP2UserEvents.swift` and the files of the multiplexers and stream channels: how NIO's pipeline gives and takes frames, which is NIO's own
 - `Sources/NIOHTTP2/Frame Buffers`, `Sources/NIOHTTP2/StreamChannelFlowController.swift`, `Sources/NIOHTTP2/WatermarkedFlowController.swift`: which outbound frame waits and when a channel is writable, which is NIO's own
